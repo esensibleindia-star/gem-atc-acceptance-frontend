@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeM ATC Acceptance Generator</title>
+<style>
+:root{font-family:Inter,Arial,sans-serif;color:#172033;background:#f4f6fa;font-synthesis:none;--navy:#14243a;--blue:#175cd3;--line:#e2e8f0;--muted:#64748b}*{box-sizing:border-box}body{margin:0}.top{background:var(--navy);color:#fff;padding:22px max(20px,calc((100% - 1180px)/2))}.top h1{font-size:22px;margin:0 0 5px}.top p{margin:0;color:#c8d4e4;font-size:13px}main{max-width:1180px;margin:24px auto;padding:0 18px}.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.toolbar h2{margin:0;font-size:19px}.actions{display:flex;gap:8px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:16px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 2px 8px #1b2b4509}.card h3{font-size:16px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.status{font-size:13px;white-space:pre-wrap;margin-top:10px;color:#475569}.status.error{color:#b42318}.status.success{color:#067647}.profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:11px}.profile-card{border:1px solid var(--line);border-radius:11px;padding:13px;cursor:pointer;background:#fff;min-height:116px;transition:.15s}.profile-card:hover{border-color:#8bb4f5;box-shadow:0 3px 12px #175cd31a}.profile-card.selected{border:2px solid var(--blue);background:#f5f8ff;padding:12px}.avatar{width:36px;height:36px;border-radius:9px;background:#eaf1ff;color:#174ea6;display:grid;place-items:center;font-weight:800;margin-bottom:9px}.profile-card strong{display:block;font-size:14px;overflow-wrap:anywhere}.profile-card small{color:var(--muted);display:block;margin-top:5px;font-size:11px}.empty{padding:20px;border:1px dashed #cbd5e1;border-radius:10px;color:var(--muted);font-size:13px;text-align:center}label{display:block;font-size:12px;font-weight:700;color:#475569;margin:12px 0 5px}input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:inherit;font-size:13px;background:#fff;color:#172033}textarea{min-height:72px;resize:vertical}.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.full{grid-column:1/-1}.btn{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#eaf1ff;color:#174ea6}.btn.ghost{background:#f1f5f9;color:#334155}.btn.danger{background:#fff0f0;color:#b42318}.btn.small{padding:7px 10px;font-size:12px;margin:0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}.section-head h4{margin:0;font-size:13px}.rowline{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;align-items:end;margin:9px 0}.rowline label{margin-top:0}.checkrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.checkrow label{display:flex;align-items:center;gap:6px;margin:5px 0;font-weight:500}.checkrow input{width:auto}.hint{font-size:11px;color:var(--muted);margin-top:4px}.filebox{border:1px dashed #cbd5e1;border-radius:9px;padding:11px}.filebox input{border:0;padding:5px 0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.pill{font-size:11px;border-radius:20px;padding:5px 9px;background:#eef2f6;color:#475569}.footer{text-align:center;color:var(--muted);font-size:11px;margin:22px 0}.hidden{display:none!important}@media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:560px){.fields{grid-template-columns:1fr}.full{grid-column:auto}.rowline{grid-template-columns:1fr 1fr}.rowline .wide{grid-column:1/-1}}
+
+.login-shade{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.72);display:grid;place-items:center;padding:18px}.login-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:24px;box-shadow:0 20px 70px #0005}.login-card h2{margin:0 0 7px;font-size:21px}.login-card .muted{margin:0 0 14px}.login-card .btn{width:100%;margin-top:14px}.login-card .status{min-height:18px}.top{position:relative}.logout-btn{float:right;background:#ffffff20;color:#fff;border:1px solid #ffffff55;border-radius:7px;padding:7px 10px;cursor:pointer;font-weight:700}
+
+</style>
+</head>
+<body>
+<div class="login-shade" id="loginShade">
+  <form class="login-card" id="loginForm">
+    <h2>Sign in to GeM ATC Generator</h2>
+    <p class="muted">Use your authorized Google account and the application access code.</p>
+    <label for="loginApiUrl">Apps Script Web App URL</label>
+    <input id="loginApiUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec">
+    <label for="accessCode">Application access code</label>
+    <input id="accessCode" type="password" required autocomplete="current-password" placeholder="Enter access code">
+    <button class="btn" id="loginBtn" type="submit">Sign in</button>
+    <div id="loginStatus" class="status"></div>
+  </form>
+</div>
+
+<header class="top"><button class="logout-btn" id="logoutBtn" type="button">Sign out</button><h1>GeM ATC Acceptance Generator</h1><p>Bidder profiles · Reusable letterheads and signatures · Acceptance preferences · Escalation matrix</p></header>
+<main>
+  <div class="toolbar"><div><h2>Bidder Profile Management</h2><div class="muted">Manage reusable bidder information stored in your Google Drive.</div></div><div class="actions"><button class="btn secondary" id="refreshBtn" type="button">Refresh profiles</button><button class="btn" id="newBtn" type="button">+ Add bidder</button></div></div>
+  <section class="card" style="margin-bottom:16px"><div class="toolbar" style="margin:0 0 12px"><h3 style="margin:0">Select a bidder</h3><span class="pill" id="profileCount">Not loaded</span></div><div id="profileGrid" class="profile-grid"><div class="empty">Connect the Apps Script backend, then load bidder profiles.</div></div><div id="listStatus" class="status"></div></section>
+  <div class="layout">
+    <section class="card">
+      <div class="toolbar" style="margin:0 0 8px"><h3 id="formTitle">New bidder profile</h3><span class="pill" id="formMode">New profile</span></div>
+      <form id="profileForm">
+        <input type="hidden" id="folderId">
+        <div class="fields">
+          <div class="full"><label for="bidderName">Bidder / Company Name *</label><input id="bidderName" required maxlength="120" placeholder="Enter company or bidder name"></div>
+          <div><label for="legalName">Legal Name</label><input id="legalName" placeholder="Registered legal name"></div>
+          <div><label for="gstin">GSTIN</label><input id="gstin" maxlength="15" placeholder="GST identification number"></div>
+          <div><label for="pan">PAN</label><input id="pan" maxlength="10" placeholder="PAN"></div>
+          <div><label for="primaryContact">Primary Contact</label><input id="primaryContact" placeholder="Name and phone number"></div>
+          <div class="full"><label for="address">Registered Address</label><textarea id="address" placeholder="Complete registered address"></textarea></div>
+          <div><label for="tollFreeNumber">Toll-Free Number</label><input id="tollFreeNumber" placeholder="Toll-free / support number"></div>
+          <div><label for="serviceEmail">Service Email</label><input id="serviceEmail" type="email" placeholder="support@example.com"></div>
+          <div class="full"><label>Letterhead file</label><div class="filebox"><input id="letterheadFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><div class="hint" id="letterheadHint">PNG, JPG, WEBP or PDF · Maximum 10 MB. Leave empty to keep the saved file.</div></div></div>
+          <div class="full"><label>Signature file</label><div class="filebox"><input id="signatureFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><div class="hint" id="signatureHint">PNG, JPG, WEBP or PDF · Maximum 10 MB. Leave empty to keep the saved file.</div></div></div>
+        </div>
+        <div class="section-head"><h4>Escalation Matrix</h4><button class="btn secondary small" type="button" id="addEscalation">+ Add level</button></div>
+        <div id="escalationRows"><div class="muted" id="noEscalation">No escalation contacts added yet.</div></div>
+        <div class="section-head"><h4>Default acceptance appearance</h4></div>
+        <div class="fields">
+          <div><label for="acceptanceWording">Acceptance wording</label><input id="acceptanceWording" value="Agreed" placeholder="Agreed / Accepted / Consented"></div>
+          <div><label for="alignment">Alignment</label><select id="alignment"><option value="right">Right</option><option value="center">Centre</option><option value="left">Left</option></select></div>
+          <div><label for="fontFamily">Font family</label><select id="fontFamily"><option>Arial</option><option>Times New Roman</option><option>Calibri</option><option>Verdana</option></select></div>
+          <div><label for="fontSize">Font size (pt)</label><input id="fontSize" type="number" min="8" max="24" value="11"></div>
+          <div><label for="textColor">Text colour</label><input id="textColor" type="color" value="#000000" style="height:40px;padding:4px"></div>
+          <div class="full"><div class="checkrow"><label><input id="bold" type="checkbox" checked> Bold</label><label><input id="italic" type="checkbox"> Italic</label><label><input id="underline" type="checkbox"> Underline</label></div></div>
+        </div>
+        <div class="actions" style="margin-top:18px"><button class="btn" id="saveBtn" type="submit">Save bidder profile</button><button class="btn ghost" type="button" id="resetBtn">Clear form</button><button class="btn danger hidden" type="button" id="deleteBtn">Delete profile</button></div>
+        <div id="formStatus" class="status"></div>
+      </form>
+    </section>
+    <aside>
+      <section class="card" style="margin-bottom:16px">
+        <h3>Backend connection</h3><p class="muted">Enter your deployed Google Apps Script Web App URL. The URL is saved only in this browser.</p>
+        <label for="apiUrl">Apps Script Web App URL</label><input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="actions"><button class="btn secondary" id="saveUrlBtn" type="button">Save URL</button><button class="btn" id="testBtn" type="button">Test connection</button></div><div id="connectionStatus" class="status">Backend URL not configured.</div>
+      </section>
+      <section class="card">
+        <h3>Profile storage</h3><p class="muted">Each bidder's profile and reusable assets are stored in its own Google Drive folder.</p><div class="pill">Google Drive · Persistent bidder profiles</div><p class="muted" style="margin-top:12px">Bid PDFs and generated Word/PDF documents are not part of this profile module and are not retained here.</p>
+      </section>
+    </aside>
+  </div>
+  <p class="footer">GeM ATC Acceptance Generator · Bidder profile module · Version 1.0</p>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let profiles = [];
+let selectedFolderId = '';
+let apiUrl = localStorage.getItem('GEM_ATC_API_URL') || '';
+$('apiUrl').value = apiUrl;
+
+function status(id, message, type='') { const el=$(id); el.textContent=message; el.className='status '+type; }
+function endpoint(){ const url=$('apiUrl').value.trim(); if(!url) throw new Error('Enter your deployed Apps Script Web App URL first.'); return url; }
+let sessionToken = sessionStorage.getItem('GEM_ATC_SESSION_TOKEN') || '';
+async function api(action, payload={}) {
+  const request = {action,...payload};
+  if (action !== 'login') {
+    if (!sessionToken) throw new Error('Please sign in first.');
+    request.token = sessionToken;
+  }
+  const response = await fetch(endpoint(), {method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(request),redirect:'follow'});
+  if(!response.ok) throw new Error('HTTP '+response.status+' from Apps Script.');
+  const result = await response.json();
+  if(!result.ok) {
+    if (/session|sign in|authorized|identify your account/i.test(result.error || '')) {
+      if (action !== 'login') expireLogin(result.error || 'Please sign in again.');
+    }
+    throw new Error(result.error || 'Backend request failed.');
+  }
+  return result.data;
+}
+function showLogin(message='') {
+  $('loginShade').classList.remove('hidden');
+  $('loginApiUrl').value = $('apiUrl').value || localStorage.getItem('GEM_ATC_API_URL') || '';
+  if(message) status('loginStatus',message,'error');
+}
+function expireLogin(message) {
+  sessionToken=''; sessionStorage.removeItem('GEM_ATC_SESSION_TOKEN');
+  showLogin(message);
+}
+async function signIn(event) {
+  event.preventDefault();
+  const btn=$('loginBtn'); btn.disabled=true; status('loginStatus','Verifying access...');
+  try {
+    const url=$('loginApiUrl').value.trim();
+    if(!url) throw new Error('Enter your Apps Script Web App URL.');
+    $('apiUrl').value=url; localStorage.setItem('GEM_ATC_API_URL',url); apiUrl=url;
+    const data=await api('login',{accessCode:$('accessCode').value});
+    sessionToken=data.token; sessionStorage.setItem('GEM_ATC_SESSION_TOKEN',sessionToken);
+    $('accessCode').value=''; $('loginShade').classList.add('hidden');
+    status('connectionStatus','Signed in as '+data.email+'. Session expires in 8 hours.','success');
+    await testConnection();
+  } catch(e) { status('loginStatus',e.message,'error'); }
+  finally { btn.disabled=false; }
+}
+$('loginForm').addEventListener('submit',signIn);
+$('logoutBtn').addEventListener('click',()=>{expireLogin('You have signed out.');status('connectionStatus','Signed out.');});
+function initials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();}
+function escapeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderProfiles(){
+  const grid=$('profileGrid'); grid.replaceChildren();
+  $('profileCount').textContent=profiles.length+' bidder profile(s)';
+  if(!profiles.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No bidder profiles saved yet. Click “Add bidder” to create the first profile.';grid.appendChild(empty);return;}
+  profiles.forEach(p=>{
+    const card=document.createElement('button'); card.type='button'; card.className='profile-card'+(p.folderId===selectedFolderId?' selected':'');
+    card.innerHTML='<span class="avatar">'+escapeText(initials(p.bidderName))+'</span><strong>'+escapeText(p.bidderName)+'</strong><small>'+escapeText(p.gstin||'GSTIN not entered')+'</small><small>'+(p.assets&&p.assets.letterhead?'Letterhead saved':'No letterhead')+' · '+(p.assets&&p.assets.signature?'Signature saved':'No signature')+'</small>';
+    card.addEventListener('click',()=>loadIntoForm(p)); grid.appendChild(card);
+  });
+}
+function addEscalationRow(data={}){
+  $('noEscalation').classList.add('hidden');
+  const row=document.createElement('div');row.className='rowline';
+  const fields=[['level','Level / Designation',data.level||''],['name','Contact Person',data.name||''],['contact','Phone / Email',data.contact||'']];
+  fields.forEach(([key,label,value])=>{const wrap=document.createElement('div');wrap.className=key==='contact'?'wide':'';const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.dataset.key=key;input.value=value;input.placeholder=label;wrap.append(l,input);row.appendChild(wrap);});
+  const remove=document.createElement('button');remove.type='button';remove.className='btn danger small';remove.textContent='Remove';remove.addEventListener('click',()=>{row.remove();if(!$('escalationRows').querySelector('.rowline'))$('noEscalation').classList.remove('hidden');});row.appendChild(remove);$('escalationRows').appendChild(row);
+}
+function readEscalations(){return [...$('escalationRows').querySelectorAll('.rowline')].map(row=>{const obj={};row.querySelectorAll('input').forEach(i=>obj[i.dataset.key]=i.value.trim());return obj;}).filter(x=>x.level||x.name||x.contact);}
+function clearForm(){ $('profileForm').reset();$('folderId').value='';selectedFolderId='';$('formTitle').textContent='New bidder profile';$('formMode').textContent='New profile';$('deleteBtn').classList.add('hidden');$('letterheadHint').textContent='PNG, JPG, WEBP or PDF · Maximum 10 MB. Leave empty to keep the saved file.';$('signatureHint').textContent='PNG, JPG, WEBP or PDF · Maximum 10 MB. Leave empty to keep the saved file.';$('escalationRows').replaceChildren();$('noEscalation').classList.remove('hidden');$('acceptanceWording').value='Agreed';$('alignment').value='right';$('fontFamily').value='Arial';$('fontSize').value='11';$('textColor').value='#000000';$('bold').checked=true;$('italic').checked=false;$('underline').checked=false;status('formStatus','');renderProfiles();}
+function loadIntoForm(p){
+  selectedFolderId=p.folderId||'';$('folderId').value=selectedFolderId;$('bidderName').value=p.bidderName||'';$('legalName').value=p.legalName||'';$('gstin').value=p.gstin||'';$('pan').value=p.pan||'';$('address').value=p.address||'';$('tollFreeNumber').value=p.tollFreeNumber||'';$('serviceEmail').value=p.serviceEmail||'';$('primaryContact').value=p.primaryContact||'';
+  const a=p.acceptanceDefault||{};$('acceptanceWording').value=a.wording||'Agreed';$('alignment').value=a.alignment||'right';$('fontFamily').value=a.fontFamily||'Arial';$('fontSize').value=a.fontSize||11;$('textColor').value=a.color||'#000000';$('bold').checked=!!a.bold;$('italic').checked=!!a.italic;$('underline').checked=!!a.underline;
+  $('letterheadFile').value='';$('signatureFile').value='';$('letterheadHint').textContent=p.assets&&p.assets.letterhead?'Saved: '+p.assets.letterhead.fileName+' · choose a file to replace it.':'No letterhead saved.';$('signatureHint').textContent=p.assets&&p.assets.signature?'Saved: '+p.assets.signature.fileName+' · choose a file to replace it.':'No signature saved.';
+  $('escalationRows').replaceChildren();$('noEscalation').classList.toggle('hidden',!!(p.escalationMatrix&&p.escalationMatrix.length));(p.escalationMatrix||[]).forEach(addEscalationRow);
+  $('formTitle').textContent='Edit bidder profile';$('formMode').textContent='Editing saved profile';$('deleteBtn').classList.remove('hidden');status('formStatus','Loaded '+p.bidderName+' for editing.','success');renderProfiles();
+}
+async function fileAsDataUrl(fileInput){const file=fileInput.files&&fileInput.files[0];if(!file)return null;if(file.size>10*1024*1024)throw new Error(file.name+' exceeds the 10 MB limit.');return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({data:reader.result,name:file.name});reader.onerror=()=>reject(new Error('Could not read '+file.name));reader.readAsDataURL(file);});}
+async function loadProfiles(){try{status('listStatus','Loading bidder profiles...');profiles=await api('listProfiles');renderProfiles();status('listStatus',profiles.length+' bidder profile(s) loaded from Google Drive.','success');}catch(e){status('listStatus','Could not load profiles: '+e.message,'error');}}
+async function testConnection(){try{status('connectionStatus','Testing backend connection...');const data=await api('health');status('connectionStatus','Connected: '+(data.message||'Backend reachable.')+' Version '+(data.version||''),'success');await loadProfiles();}catch(e){status('connectionStatus','Connection failed: '+e.message,'error');}}
+$('saveUrlBtn').addEventListener('click',()=>{localStorage.setItem('GEM_ATC_API_URL',$('apiUrl').value.trim());apiUrl=$('apiUrl').value.trim();status('connectionStatus','Backend URL saved in this browser.','success');});
+$('testBtn').addEventListener('click',testConnection);$('refreshBtn').addEventListener('click',loadProfiles);$('newBtn').addEventListener('click',clearForm);$('resetBtn').addEventListener('click',clearForm);$('addEscalation').addEventListener('click',()=>addEscalationRow());
+$('profileForm').addEventListener('submit',async event=>{
+  event.preventDefault();const save=$('saveBtn');save.disabled=true;status('formStatus','Saving bidder profile and assets...');
+  try{
+    const letterhead=await fileAsDataUrl($('letterheadFile'));const signature=await fileAsDataUrl($('signatureFile'));
+    const profile={folderId:$('folderId').value||undefined,bidderName:$('bidderName').value.trim(),legalName:$('legalName').value.trim(),gstin:$('gstin').value.trim(),pan:$('pan').value.trim(),address:$('address').value.trim(),tollFreeNumber:$('tollFreeNumber').value.trim(),serviceEmail:$('serviceEmail').value.trim(),primaryContact:$('primaryContact').value.trim(),escalationMatrix:readEscalations(),acceptanceDefault:{wording:$('acceptanceWording').value.trim()||'Agreed',alignment:$('alignment').value,bold:$('bold').checked,italic:$('italic').checked,underline:$('underline').checked,fontFamily:$('fontFamily').value,fontSize:Number($('fontSize').value)||11,color:$('textColor').value}};
+    if(letterhead){profile.letterheadData=letterhead.data;profile.letterheadName=letterhead.name;}if(signature){profile.signatureData=signature.data;profile.signatureName=signature.name;}
+    const saved=await api('saveProfile',{profile});status('formStatus','Profile saved successfully: '+saved.bidderName,'success');await loadProfiles();const match=profiles.find(x=>x.folderId===saved.folderId);if(match)loadIntoForm(match);
+  }catch(e){status('formStatus','Save failed: '+e.message,'error');}finally{save.disabled=false;}
+});
+$('deleteBtn').addEventListener('click',async()=>{const id=$('folderId').value;if(!id)return;if(!confirm('Move this bidder profile folder to Google Drive trash?'))return;try{await api('deleteProfile',{folderId:id});status('formStatus','Bidder profile moved to Drive trash.','success');clearForm();await loadProfiles();}catch(e){status('formStatus','Delete failed: '+e.message,'error');}});
+if(apiUrl){$('apiUrl').value=apiUrl;}
+if(sessionToken){$('loginShade').classList.add('hidden');testConnection().catch(()=>showLogin('Your session needs verification.'));}else{showLogin();}
+</script>
+</body></html>
